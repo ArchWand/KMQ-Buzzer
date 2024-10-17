@@ -43,12 +43,7 @@ const int leds[5] = {LED1, LED2, LED3, LED4, LED5};
 int buzzed = 0;
 int prev_buzzed = 0;
 
-// Handy macros and forward declarations
-#define fprint(a) GetSerial()->print(F(a))
-#define fprintln(a) GetSerial()->println(F(a))
-#define vprint(a) GetSerial()->print(a)
-#define vprintln(a) GetSerial()->println(a)
-// Helpers
+// Helper forward declarations
 void reset();
 int get_buzzer();
 int set_name(int team_num, char *name, SerialCommands* sender);
@@ -82,7 +77,7 @@ SerialCommand cmd_b_("b", cmd_buzzed_team);
 
 void setup() {
   Serial.begin(57600);
-  cmds.fprintln("Starting...");
+  Serial.println(F("Starting..."));
 
   // Button inputs
   pinMode(BUTTON1, INPUT);
@@ -115,7 +110,7 @@ void setup() {
   cmds.AddCommand(&cmd_buzzed_team_);
   cmds.AddCommand(&cmd_b_);
 
-  cmds.fprintln("Started");
+  Serial.println(F("Started"));
 }
 
 void loop() {
@@ -123,9 +118,9 @@ void loop() {
   if (buzzed && !prev_buzzed) {
     prev_buzzed = buzzed;
     digitalWrite(leds[buzzed-1], LED_ON);
-    cmds.fprint("Team #");
-    cmds.vprint(buzzed);
-    cmds.fprintln(" pressed their button!");
+    Serial.print(F("Team #"));
+    Serial.print(buzzed);
+    Serial.println(F(" pressed their button!"));
   }
 	cmds.ReadSerial();
 }
@@ -158,23 +153,23 @@ int get_buzzer() {
 // Takes the team number, from 1 to NUM_TEAMS, and a null-terminated name. Takes an SC pointer for error printing.
 int set_name(int team_num, char *name, SerialCommands* sender) {
   if (team_num <= 0 || team_num > NUM_TEAMS) {
-    sender->fprint("Please give a team number from 1 to ");
-    sender->vprint(NUM_TEAMS);
-    sender->fprintln(".");
+    Serial.print(F("Please give a team number from 1 to "));
+    Serial.print(NUM_TEAMS);
+    Serial.println(F("."));
     return -1;
   }
   size_t len = strlen(name);
   if (len >= BUFLEN) {
-    sender->fprint("Team name may not be longer than ");
-    sender->vprint(BUFLEN-1);
-    sender->fprintln("characters.");
+    Serial.print(F("Team name may not be longer than "));
+    Serial.print(BUFLEN-1);
+    Serial.println(F("characters."));
     return -2;
   }
   strncpy(teams[team_num-1], name, len+1);
-  sender->fprint("Team #");
-  sender->vprint(team_num);
-  sender->fprint(": ");
-  sender->vprintln(name);
+  Serial.print(F("Team #"));
+  Serial.print(team_num);
+  Serial.print(F(": "));
+  Serial.println(name);
   return 0;
 }
 
@@ -230,7 +225,7 @@ void build_leaderboard(int pts[NUM_TEAMS], int lb[NUM_TEAMS][NUM_TEAMS]) {
 // `help`, `h`
 // Prints this help.
 void cmd_help(SerialCommands* sender) {
-  sender->fprintln(
+  Serial.println(F(
     "    `help`, `h`\n"
     "    Prints this help.\n"
     "\n"
@@ -257,7 +252,7 @@ void cmd_help(SerialCommands* sender) {
     "    `buzzed`, `b`\n"
     "    Shows which team buzzed\n"
     "\n"
-  );
+  ));
 }
 
 // `team i name`
@@ -267,13 +262,13 @@ void cmd_team(SerialCommands* sender) {
   char *team_num_buf = sender->Next();
   int team_num = atoi(sender->Next());
   if (!team_num_buf) {
-    sender->fprintln("Please specify a team number.");
+    Serial.println(F("Please specify a team number."));
   }
 
   // Get the team name
   char *name = sender->Next();
   if (!name) {
-    sender->fprintln("Please specify a valid team name.");
+    Serial.println(F("Please specify a valid team name."));
   }
 
   // Set the team name. Error handling not needed when setting only one team.
@@ -283,7 +278,7 @@ void cmd_team(SerialCommands* sender) {
 // `team name1 name2 ... nameN`
 // Set the names of the first N teams.
 void cmd_teams(SerialCommands* sender) {
-  sender->fprintln("Naming teams...");
+  Serial.println(F("Naming teams..."));
   for (int i = 1; i <= NUM_TEAMS && !(set_name(i, sender->Next(), sender)); i++);
 }
 
@@ -354,14 +349,14 @@ void cmd_leaderboard(SerialCommands* sender) {
       int team = leaderboard[p][i];
       if (!team) { continue; }
       int t = team-1;
-      sender->vprint(place);
-      sender->fprint(". Team #");
-      sender->vprint(team);
-      sender->fprint(" ");
-      sender->vprint(teams[t]);
-      sender->fprint(": ");
-      sender->vprint(points[t]);
-      sender->fprintln(" points");
+      Serial.print(place);
+      Serial.print(F(". Team #"));
+      Serial.print(team);
+      Serial.print(F(" "));
+      Serial.print(teams[t]);
+      Serial.print(F(": "));
+      Serial.print(points[t]);
+      Serial.println(F(" points"));
     }
   }
 }
@@ -369,8 +364,10 @@ void cmd_leaderboard(SerialCommands* sender) {
 // `buzzed`, `b`
 // Shows which team buzzed
 void cmd_buzzed_team(SerialCommands* sender) {
-  sender->fprint("Team #");
-  sender->vprint(buzzed);
-  sender->fprint(" ");
-  sender->vprint(teams[buzzed-1]);
+  Serial.print(F("Team #"));
+  Serial.print(buzzed);
+  Serial.print(F(" "));
+  Serial.println(teams[buzzed-1]);
 }
+
+#endif
