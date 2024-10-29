@@ -8,6 +8,11 @@
 #define WIN_POINTS 1
 #define LOSE_POINTS 0
 
+// Windows: "\r\n"
+// Linux: "\n"
+// MacOS: "\r"
+#define EOL "\n"
+
 // Values for the digital pins to read button presses and switch LEDs
 #define PRESSED LOW
 #define LED_OFF LOW
@@ -27,10 +32,10 @@
 
 // Buffer for incoming commands
 char cmd_buf[BUFLEN];
-SerialCommands cmds(&Serial, cmd_buf, sizeof(cmd_buf), "\n", " ");
+SerialCommands cmds(&Serial, cmd_buf, sizeof(cmd_buf), EOL, " ");
 
 // Arrays for team data
-char teams[NUM_TEAMS][BUFLEN] = {	"Team 1",	"Team 2",	"Team 3",	"Team 4",	"Team 5" };
+char teams[NUM_TEAMS][BUFLEN] = { "Team 1", "Team 2", "Team 3", "Team 4", "Team 5" };
 int points[NUM_TEAMS];
 const int leds[5] = {LED1, LED2, LED3, LED4, LED5};
 
